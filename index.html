@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Orçamento - Alvorada Segurança Eletrônica</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600&display=swap');
+
+  :root {
+    --teal: #1a8a7d;
+    --teal-dark: #14695f;
+    --teal-light: #e0f5f2;
+    --gold: #c9a84c;
+    --gold-light: #f5ecd4;
+    --dark: #1e293b;
+    --gray: #64748b;
+    --gray-light: #f1f5f9;
+    --white: #ffffff;
+    --border: #cbd5e1;
+    --red: #dc2626;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: #e8ecf1;
+    color: var(--dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 16px;
+  }
+
+  .page {
+    background: var(--white);
+    width: 100%;
+    max-width: 800px;
+    padding: 0;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.12);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .header {
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .header img {
+    width: 72px;
+    height: 72px;
+    object-fit: contain;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.95);
+    padding: 4px;
+  }
+  .header-text h1 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+  .header-text p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .header-right { text-align: right; }
+  .header-right .badge {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 22px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .header-right .date-display {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+  .header-right .responsavel {
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    margin-top: 2px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
+  .gold-line {
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light), var(--gold));
+  }
+
+  .content { padding: 32px 40px 40px; }
+
+  .section { margin-bottom: 28px; }
+  .section-title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--teal);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-title::before {
+    content: '';
+    display: inline-block;
+    width: 4px;
+    height: 16px;
+    background: var(--gold);
+    border-radius: 2px;
+  }
+
+  .field-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 10px;
+  }
+  .field { flex: 1; }
+  .field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .field input, .field textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    color: var(--dark);
+    transition: border-color 0.2s;
+    background: var(--gray-light);
+  }
+  .field input:focus, .field textarea:focus {
+    outline: none;
+    border-color: var(--teal);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(26,138,125,0.1);
+  }
+  .field textarea { resize: vertical; min-height: 60px; }
+
+  .table-wrapper {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--teal); }
+  thead th {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--white);
+    padding: 12px 14px;
+    text-align: left;
+  }
+  thead th:nth-child(2), thead th:nth-child(3), thead th:nth-child(4) {
+    text-align: center;
+    width: 120px;
+  }
+  thead th:last-child { width: 50px; text-align: center; }
+
+  tbody tr {
+    border-bottom: 1px solid #e9edf2;
+    transition: background 0.15s;
+  }
+  tbody tr:hover { background: var(--teal-light); }
+  tbody td { padding: 6px 8px; }
+  tbody td input {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1.5px solid transparent;
+    border-radius: 4px;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 14px;
+    color: var(--dark);
+    background: transparent;
+    transition: all 0.2s;
+  }
+  tbody td input:focus {
+    outline: none;
+    border-color: var(--teal);
+    background: var(--white);
+    box-shadow: 0 0 0 2px rgba(26,138,125,0.1);
+  }
+  tbody td:nth-child(2) input,
+  tbody td:nth-child(3) input,
+  tbody td:nth-child(4) input { text-align: center; }
+
+  .valor-total-cell {
+    font-weight: 600;
+    color: var(--teal-dark);
+    text-align: center;
+    padding: 8px 10px;
+    font-size: 14px;
+  }
+
+  .btn-delete {
+    background: none;
+    border: none;
+    color: var(--border);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+  .btn-delete:hover { color: var(--red); background: #fef2f2; }
+
+  .btn-add {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 12px;
+    padding: 8px 18px;
+    background: var(--teal-light);
+    color: var(--teal);
+    border: 1.5px dashed var(--teal);
+    border-radius: 6px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .btn-add:hover { background: var(--teal); color: var(--white); border-style: solid; }
+
+  .total-bar {
+    margin-top: 20px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, var(--teal) 0%, var(--teal-dark) 100%);
+    border-radius: 8px;
+  }
+  .total-label {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.85);
+  }
+  .total-value {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    font-size: 26px;
+    color: var(--gold);
+  }
+
+  .footer-section {
+    margin-top: 24px;
+    padding: 16px 20px;
+    background: var(--gray-light);
+    border-radius: 8px;
+    border-left: 4px solid var(--gold);
+  }
+  .footer-section h3 {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+  .footer-section textarea {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 13px;
+    color: var(--gray);
+    resize: vertical;
+    min-height: 40px;
+    line-height: 1.5;
+  }
+  .footer-section textarea:focus { outline: none; color: var(--dark); }
+
+
+
+  .actions-bar {
+    max-width: 800px;
+    width: 100%;
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    justify-content: flex-end;
+  }
+  .btn-action {
+    padding: 10px 24px;
+    background: var(--teal);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-action:hover { background: var(--teal-dark); }
+  .btn-action:disabled { opacity: 0.6; cursor: wait; }
+  .btn-action.secondary { background: var(--gold); color: var(--dark); }
+  .btn-action.secondary:hover { background: #b8963f; }
+
+  .no-print {}
+  @media print {
+    body { background: white; padding: 0; }
+    .page { box-shadow: none; border-radius: 0; }
+    .no-print { display: none !important; }
+    .btn-delete { display: none; }
+    .btn-add { display: none; }
+    tbody td input, .field input, .field textarea, .footer-section textarea {
+      border-color: transparent !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="actions-bar no-print">
+  <button class="btn-action secondary" onclick="window.print()">🖨️ Imprimir</button>
+  <button class="btn-action" id="pdfBtn" onclick="savePDF()">📄 Salvar como PDF</button>
+</div>
+
+<div class="page" id="orcamento">
+  <div class="header">
+    <div class="header-left">
+      <img id="logo" src="data:image/jpeg;base64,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" alt="Alvorada">
+      <div class="header-text">
+        <h1>ALVORADA</h1>
+        <p>Segurança Eletrônica</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="badge">ORÇAMENTO</div>
+      <div class="date-display" id="dateDisplay"></div>
+      <div class="responsavel">Marco Grigonis - 12-99208-0557</div>
+    </div>
+  </div>
+  <div class="gold-line"></div>
+
+  <div class="content">
+    <div class="section">
+      <div class="section-title">Dados do Cliente</div>
+      <div class="field-row">
+        <div class="field" style="flex:2">
+          <label>Cliente / Empresa</label>
+          <input type="text" id="clientName" placeholder="Nome do cliente ou empresa">
+        </div>
+        <div class="field">
+          <label>Telefone</label>
+          <input type="text" placeholder="(00) 00000-0000">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Endereço</label>
+          <input type="text" placeholder="Endereço completo">
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Descrição do Serviço</div>
+      <div class="field">
+        <textarea placeholder="Descreva brevemente o serviço a ser realizado..."></textarea>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Produtos / Serviços</div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Produto / Serviço</th>
+              <th>Qtd</th>
+              <th>Valor Un. (R$)</th>
+              <th>Total (R$)</th>
+              <th class="no-print"></th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td><input type="text" placeholder="Ex: Câmera HD"></td>
+              <td><input type="number" min="0" placeholder="0" class="qty" oninput="calcRow(this)"></td>
+              <td><input type="text" placeholder="0,00" class="price" oninput="calcRow(this)"></td>
+              <td class="valor-total-cell row-total">R$ 0,00</td>
+              <td class="no-print"><button class="btn-delete" onclick="removeRow(this)">✕</button></td>
+            </tr>
+            <tr>
+              <td><input type="text" placeholder="Ex: Mão de obra"></td>
+              <td><input type="number" min="0" placeholder="0" class="qty" oninput="calcRow(this)"></td>
+              <td><input type="text" placeholder="0,00" class="price" oninput="calcRow(this)"></td>
+              <td class="valor-total-cell row-total">R$ 0,00</td>
+              <td class="no-print"><button class="btn-delete" onclick="removeRow(this)">✕</button></td>
+            </tr>
+            <tr>
+              <td><input type="text" placeholder="Ex: Cabo coaxial"></td>
+              <td><input type="number" min="0" placeholder="0" class="qty" oninput="calcRow(this)"></td>
+              <td><input type="text" placeholder="0,00" class="price" oninput="calcRow(this)"></td>
+              <td class="valor-total-cell row-total">R$ 0,00</td>
+              <td class="no-print"><button class="btn-delete" onclick="removeRow(this)">✕</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button class="btn-add no-print" onclick="addRow()">＋ Adicionar item</button>
+
+      <div class="total-bar">
+        <span class="total-label">Valor Total</span>
+        <span class="total-value" id="grandTotal">R$ 0,00</span>
+      </div>
+    </div>
+
+    <div class="footer-section">
+      <h3>Forma de Pagamento</h3>
+      <textarea placeholder="Ex: 60% no início e 40% no término do serviço, com prazo previsto de 30 dias corridos."></textarea>
+    </div>
+
+    <div class="footer-section">
+      <h3>Observações</h3>
+      <textarea placeholder="Ex: Garantia da mão de obra de instalação será de 45 dias."></textarea>
+    </div>
+
+
+  </div>
+</div>
+
+<script>
+  // Date
+  const now = new Date();
+  const months = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  document.getElementById('dateDisplay').textContent = now.getDate() + ' de ' + months[now.getMonth()] + ' de ' + now.getFullYear();
+
+  function parseBRL(str) {
+    if (!str) return 0;
+    let clean = str.replace(/[R$\s]/g, '').replace(/\./g, '').replace(',', '.');
+    let val = parseFloat(clean);
+    return isNaN(val) ? 0 : val;
+  }
+
+  function formatBRL(num) {
+    return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calcRow(el) {
+    const row = el.closest('tr');
+    const qty = parseFloat(row.querySelector('.qty').value) || 0;
+    const price = parseBRL(row.querySelector('.price').value);
+    row.querySelector('.row-total').textContent = formatBRL(qty * price);
+    calcGrandTotal();
+  }
+
+  function calcGrandTotal() {
+    let sum = 0;
+    document.querySelectorAll('.row-total').forEach(cell => { sum += parseBRL(cell.textContent); });
+    document.getElementById('grandTotal').textContent = formatBRL(sum);
+  }
+
+  function addRow() {
+    const tbody = document.getElementById('tableBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><input type="text" placeholder="Produto / Serviço"></td>
+      <td><input type="number" min="0" placeholder="0" class="qty" oninput="calcRow(this)"></td>
+      <td><input type="text" placeholder="0,00" class="price" oninput="calcRow(this)"></td>
+      <td class="valor-total-cell row-total">R$ 0,00</td>
+      <td class="no-print"><button class="btn-delete" onclick="removeRow(this)">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  function removeRow(btn) {
+    const tbody = document.getElementById('tableBody');
+    if (tbody.rows.length > 1) {
+      btn.closest('tr').remove();
+      calcGrandTotal();
+    }
+  }
+
+  async function savePDF() {
+    const btn = document.getElementById('pdfBtn');
+    btn.disabled = true;
+    btn.textContent = '⏳ Gerando PDF...';
+
+    // Hide no-print elements
+    const noPrint = document.querySelectorAll('.no-print');
+    noPrint.forEach(el => el.style.display = 'none');
+
+    // Make inputs look like text for PDF
+    const inputs = document.querySelectorAll('#orcamento input, #orcamento textarea');
+    inputs.forEach(inp => {
+      inp.style.borderColor = 'transparent';
+      inp.style.background = 'transparent';
+      inp.style.boxShadow = 'none';
+    });
+
+    try {
+      const element = document.getElementById('orcamento');
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff',
+        logging: false
+      });
+
+      const { jsPDF } = window.jspdf;
+      const imgWidth = 210; // A4 width in mm
+      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      const pdf = new jsPDF('p', 'mm', 'a4');
+
+      // If content is taller than one page, scale to fit
+      const pageHeight = 297;
+      if (imgHeight > pageHeight) {
+        const ratio = pageHeight / imgHeight;
+        const scaledWidth = imgWidth * ratio;
+        const offsetX = (210 - scaledWidth) / 2;
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', offsetX, 0, scaledWidth, pageHeight);
+      } else {
+        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', 0, 0, imgWidth, imgHeight);
+      }
+
+      // Get client name for filename
+      const clientName = document.getElementById('clientName').value.trim();
+      const fileName = clientName ? 'Orcamento_' + clientName.replace(/\s+/g, '_') + '.pdf' : 'Orcamento_Alvorada.pdf';
+      pdf.save(fileName);
+    } catch (err) {
+      alert('Erro ao gerar PDF: ' + err.message);
+    }
+
+    // Restore
+    noPrint.forEach(el => el.style.display = '');
+    inputs.forEach(inp => {
+      inp.style.borderColor = '';
+      inp.style.background = '';
+      inp.style.boxShadow = '';
+    });
+    btn.disabled = false;
+    btn.textContent = '📄 Salvar como PDF';
+  }
+</script>
+</body>
+</html>
